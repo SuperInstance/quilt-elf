@@ -22,6 +22,8 @@
 
 ## ✦ What is `quilt-elf`?
 
+> **Status, honestly:** the five parts below exist and are tested on their own, but the loop is not closed yet. No skill scores are wired into the Audit Loop and the backlog lives in memory, so the Worker as written starts every cycle with nothing to do and calls no model. Results are not stored. It does not use the other Quilt packages yet, and it is not on npm.
+
 The invisible elves are Cloudflare Workers running in the background, doing housekeeping that makes the whole Quilt ecosystem smarter. They accelerate when free LLM tokens are about to be wasted (just before daily reset), throttle down when you're actively coding, and constantly look for the lowest-hanging fruit for self-improvement.
 
 **The key insight:** the daily reset for free-tier LLM providers is the same time every day (typically 00:00 UTC). Free tokens that aren't used by the reset are wasted. So the system should be smart about WHEN it spends those tokens — accelerating background work in the last hour or two before reset, throttling down when the user is busy.
@@ -102,41 +104,45 @@ Identifies "low-hanging fruit" for self-improvement:
 
 ## ✦ The "invisible elves" pattern
 
-The whole thing runs as a Cloudflare Worker on a cron trigger (every 5 minutes by default). The user never sees it running. But the system is constantly:
+The design: a Cloudflare Worker on a cron trigger (every 15 minutes in `wrangler.toml`) that the user never sees running, constantly:
 
 1. **Identifying what to work on** (Audit Loop)
 2. **Choosing when to work on it** (Context Manager + Resource Tracker)
 3. **Routing to the right provider** (Dispatcher)
 4. **Storing the results** (Backlog → Quilt cells)
 
-The user only sees the results: better skills, more examples, cleaner docs, faster responses. The elves do the work invisibly.
+The goal is that the user only sees the results: better skills, more examples, cleaner docs, faster responses. The elves do the work invisibly.
 
 ## ✦ Installation
 
 ```bash
-npm install @quilt/elf
+git clone https://github.com/SuperInstance/quilt-elf
+cd quilt-elf
+npm install
+npm test
 ```
 
 ## ✦ Quick start
 
-```ts
-import { Elf, ContextManager, ResourceTracker, Backlog, Dispatcher, AuditLoop } from '@quilt/elf';
+No key needed to see a cycle run; with nothing in the backlog it dispatches nothing. Save as `demo.ts` in the repo root and run `npx tsx demo.ts`.
 
-const elf = new Elf({
-  providers: {
-    zai: { apiKey: process.env.ZAI_TOKEN, tier: 'free' },
-    kimi: { apiKey: process.env.KIMI_TOKEN, tier: 'free' },
-    deepseek: { apiKey: process.env.DEEPSEEK_TOKEN, tier: 'metered' },
-  },
-  vibe: 'auto',  // auto-detect based on activity
+```ts
+import { Elf } from './src/index.js';
+
+const elf = new Elf({ providers: {}, vibe: 'USER_IDLE' });
+elf.addTask({
+  id: 'hello', kind: 'docs', priority: 1, payload: { say: 'hi' },
+  createdAt: Date.now(), allowedVibes: ['USER_IDLE'],
 });
 
-await elf.run();  // runs the full cycle
+console.log(await elf.run());  // one result, 'skipped': no provider configured
 ```
+
+Give `providers` an `apiKey` and a `tier` (`zai`, `kimi`, `deepseek`, `cloudflare`) and queued tasks are sent to that model.
 
 ## ✦ The Quilt ecosystem
 
-`quilt-elf` is one of 19 Quilt repos. The elves use:
+`quilt-elf` is one of the [Quilt repos](https://github.com/SuperInstance/quilt#-the-repos). The plan is for the elves to use:
 
 - `@quilt/core` — the cell runtime
 - `@quilt/ai` — LLM cells (z.ai, Kimi, DeepSeek)
