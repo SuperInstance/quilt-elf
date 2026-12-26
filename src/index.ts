@@ -116,11 +116,19 @@ export class ContextManager {
   private currentVibe: Vibe;
   private lastVibeChange: number;
   private activityTracker?: UserActivityTracker;
+  /** Injectable clock. The flush window depends on the UTC hour, so tests
+   *  need to pin the time or they only pass outside 22:00-00:59 UTC. */
+  private now: () => Date;
 
-  constructor(initialVibe: Vibe = 'USER_IDLE', activityTracker?: UserActivityTracker) {
+  constructor(
+    initialVibe: Vibe = 'USER_IDLE',
+    activityTracker?: UserActivityTracker,
+    now: () => Date = () => new Date(),
+  ) {
     this.currentVibe = initialVibe;
     this.lastVibeChange = Date.now();
     this.activityTracker = activityTracker;
+    this.now = now;
   }
 
   /** Detect the current vibe based on user activity and time. */
@@ -150,7 +158,7 @@ export class ContextManager {
 
   /** Check if we're within 2 hours of any provider's daily reset. */
   private isFlushWindow(): boolean {
-    const now = new Date();
+    const now = this.now();
     const utcHour = now.getUTCHours();
     // Most free tier resets are at 00:00 UTC
     // Flush window: 22:00-00:00 UTC

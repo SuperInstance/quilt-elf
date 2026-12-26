@@ -34,18 +34,27 @@ test('ContextManager — setVibe changes and tracks time', () => {
   assert.ok(cm.timeSinceVibeChange() < 100);
 });
 
-test('ContextManager — isFlushWindow returns true near UTC midnight', () => {
-  const cm = new ContextManager();
-  // Manually test the window logic
-  // (We can't easily mock Date.now, but we can verify the function exists)
-  assert.equal(typeof cm.getVibe(), 'string');
+// A fixed clock, so the flush window (which depends on the UTC hour)
+// cannot decide the outcome of a test. Without this the two tests below
+// only pass outside 22:00-00:59 UTC.
+const midday = () => new Date('2026-01-15T12:00:00Z');
+const lateNight = () => new Date('2026-01-15T23:30:00Z');
+
+test('ContextManager — isFlushWindow returns true near UTC midnight', async () => {
+  const cm = new ContextManager('USER_IDLE', undefined, lateNight);
+  assert.equal(await cm.detectVibe(), 'FLUSH_MODE');
+});
+
+test('ContextManager — isFlushWindow is false away from midnight', async () => {
+  const cm = new ContextManager('USER_IDLE', undefined, midday);
+  assert.equal(await cm.detectVibe(), 'USER_IDLE');
 });
 
 test('ContextManager — USER_BUSY when activity tracker reports recent action', async () => {
   const cm = new ContextManager('USER_IDLE', {
     async secondsSinceLastAction() { return 5; },  // very recent
     async markAction() {},
-  });
+  }, midday);
   const vibe = await cm.detectVibe();
   assert.equal(vibe, 'USER_BUSY');
 });
@@ -54,7 +63,7 @@ test('ContextManager — SELF_IMPROVE when activity tracker reports long idle', 
   const cm = new ContextManager('USER_IDLE', {
     async secondsSinceLastAction() { return 700; },  // 11+ minutes
     async markAction() {},
-  });
+  }, midday);
   const vibe = await cm.detectVibe();
   assert.equal(vibe, 'SELF_IMPROVE');
 });
