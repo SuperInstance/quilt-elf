@@ -1,5 +1,5 @@
 {
-  "name": "@quilt/elf",
+  "name": "@superinstance/quilt-elf",
   "version": "0.1.0",
   "description": "Invisible elves \u2014 Cloudflare Workers doing background housekeeping, daily-limit-aware, self-improving",
   "license": "Apache-2.0",
