@@ -13,7 +13,7 @@
   invisible · daily-limit-aware · self-improving
 ```
 
-[![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![typescript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](./tsconfig.json)
 [![node](https://img.shields.io/badge/node-%3E%3D18-green.svg)](./package.json)
 [![version](https://img.shields.io/badge/version-0.1.0-orange.svg)](./package.json)
@@ -154,4 +154,4 @@ The elves are the **always-on layer** of the system. Other repos are the **user-
 
 ## ✦ License
 
-Apache 2.0. See [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE).

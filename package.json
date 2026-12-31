@@ -2,7 +2,11 @@
   "name": "@superinstance/quilt-elf",
   "version": "0.1.0",
   "description": "Invisible elves \u2014 Cloudflare Workers doing background housekeeping, daily-limit-aware, self-improving",
-  "license": "Apache-2.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuperInstance/quilt-elf.git"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
